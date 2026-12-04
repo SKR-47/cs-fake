@@ -7,6 +7,7 @@
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Roboto,Arial,sans-serif;overflow:hidden;user-select:none}
 #c{display:block;position:fixed;inset:0;filter:contrast(1.06) saturate(.88)}
 #vg{inset:0;background:radial-gradient(transparent 55%,rgba(0,0,0,.5))}
+#fps{left:50%;bottom:calc(6px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);font:600 13px/1 ui-monospace,Consolas,monospace;color:#9be28f;background:rgba(12,10,8,.6);padding:4px 9px;border-radius:3px}
 .f{position:fixed;pointer-events:none}
 #xh{left:50%;top:50%;width:0;height:0;--g:6px}
 #xh i{position:absolute;background:#3dff7a;box-shadow:0 0 0 1px #000a}
@@ -42,7 +43,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
 #go:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 </style></head><body>
 <canvas id="c"></canvas>
-<div id="scope" class="f"></div><div id="xh" class="f"><i></i><i></i><i></i><i></i></div><div id="hm" class="f">✕</div><div id="vg" class="f"></div><div id="dmg" class="f"></div>
+<div id="scope" class="f"></div><div id="xh" class="f"><i></i><i></i><i></i><i></i></div><div id="hm" class="f">✕</div><div id="vg" class="f"></div><div id="fps" class="f">-- FPS</div><div id="dmg" class="f"></div>
 <canvas id="rad" class="f" width="150" height="150"></canvas>
 <div id="top" class="f"><span id="sct">0</span><span id="tm">1:55</span><span id="st">0</span></div>
 <div id="money" class="f"></div><div id="slots" class="f"></div><div id="kf" class="f"></div><div id="msg" class="f"></div><div id="buy" class="f"></div>
@@ -116,17 +117,21 @@ ak:{n:'AK-47',s:1,p:2700,d:36,rpm:600,mag:30,res:90,auto:1,spr:.006,rec:.016,rl:
 awp:{n:'AWP',s:1,p:4750,d:115,rpm:41,mag:10,res:30,auto:0,spr:.002,rec:.06,rl:3.7,sp:.8,rew:100},
 knife:{n:'Cuchillo',s:3,sp:1.08,rew:1500},he:{n:'Granada HE',s:4,sp:1.05}};
 const SHOP=[['Desert Eagle',700,'deagle'],['MP9',1250,'mp9'],['AK-47',2700,'ak'],['M4A4',3100,'m4'],['AWP',4750,'awp'],['Kevlar + casco',1000,'kev'],['Granada HE',300,'he']];
-const VMP={usp:[[.05,.09,.3,0,0,0,'m'],[.04,.11,.06,0,-.09,.09,'d']],deagle:[[.06,.12,.36,0,0,0,'b'],[.045,.11,.07,0,-.1,.11,'d']],
-mp9:[[.06,.11,.4,0,0,0,'d'],[.04,.15,.06,0,-.12,.08,'d'],[.04,.16,.05,0,-.12,-.08,'m']],
-m4:[[.06,.11,.55,0,0,0,'d'],[.05,.08,.3,0,-.005,-.4,'m'],[.05,.1,.22,0,-.02,.34,'d'],[.04,.16,.07,0,-.12,.04,'d'],[.04,.15,.05,0,-.12,-.1,'d']],
-ak:[[.06,.1,.5,0,0,0,'m'],[.05,.09,.32,0,-.005,-.38,'w'],[.05,.09,.24,0,-.03,.34,'w'],[.04,.15,.07,0,-.12,.05,'w'],[.04,.16,.05,0,-.12,-.1,'m']],
-awp:[[.06,.1,.95,0,0,0,'g'],[.05,.07,.4,0,-.005,-.65,'d'],[.07,.07,.3,0,.09,-.05,'d'],[.05,.12,.25,0,-.03,.5,'g']],
-knife:[[.015,.07,.32,0,0,-.18,'b'],[.03,.04,.14,0,-.01,.04,'d']],he:[[.09,.11,.09,0,0,0,'g'],[.02,.03,.03,0,.07,0,'m']]};
-const L=c=>new THREE.MeshLambertMaterial({color:c}),MT={m:new THREE.MeshLambertMaterial({map:metalT}),d:L(0x222226),w:new THREE.MeshLambertMaterial({map:woodT}),b:L(0xcfd3d8),g:L(0x44602f),s:L(0x2c4a73),k:L(0xcaa07c)};
+const MZ={usp:-.3,deagle:-.27,mp9:-.39,m4:-.72,ak:-.82,awp:-.87,knife:-.3,he:-.1},VMP={usp:[[.034,.04,.2,0,.012,-.02,'n'],[.032,.03,.18,0,-.018,-.03,'p'],[.032,.1,.045,0,-.075,.06,'p',-.2],[.02,.012,.06,0,-.04,-.01,'p'],['c',.016,.17,0,.012,-.2,'n'],[.006,.01,.012,0,.037,-.11,'n'],[.016,.01,.012,0,.037,.07,'n'],[.05,.07,.07,0,-.07,.055,'k']],
+deagle:[[.04,.05,.27,0,.016,-.04,'t'],[.038,.04,.24,0,-.02,-.03,'t'],['c',.013,.06,0,.012,-.21,'n'],[.04,.11,.05,0,-.085,.08,'p',-.2],[.024,.012,.07,0,-.047,-.02,'t'],[.008,.012,.014,0,.045,-.15,'n'],[.02,.012,.014,0,.045,.08,'n'],[.055,.075,.075,0,-.08,.08,'k']],
+mp9:[[.05,.07,.28,0,0,-.02,'p'],[.045,.03,.34,0,.045,-.04,'n'],['c',.011,.16,0,.005,-.28,'n'],[.035,.1,.05,0,-.075,.07,'p',-.2],[.025,.14,.04,0,-.09,-.04,'p'],[.03,.03,.12,0,.01,.19,'n'],[.008,.015,.02,0,.067,-.15,'n'],[.02,.012,.06,0,-.045,0,'p'],[.05,.07,.07,0,-.075,.07,'k'],[.055,.06,.08,0,-.15,-.05,'k'],[.07,.07,.45,-.07,-.16,.2,'s']],
+m4:[[.052,.062,.36,0,.015,-.02,'n'],[.048,.055,.26,0,-.038,.02,'p'],[.03,.015,.28,0,.052,-.02,'p'],[.02,.03,.025,0,.067,.1,'n'],['c',.032,.34,0,0,-.34,'p'],['c',.009,.16,0,0,-.6,'n'],[.008,.04,.01,0,.035,-.54,'n'],['c',.014,.06,0,0,-.69,'n'],[.032,.14,.05,0,-.11,-.02,'p',.12],[.036,.1,.05,0,-.1,.1,'p',-.3],['c',.015,.2,0,0,.25,'n'],[.04,.07,.2,0,-.015,.36,'p'],[.05,.07,.07,0,-.1,.1,'k'],[.06,.06,.1,0,-.04,-.34,'k'],[.07,.07,.45,-.07,-.1,-.12,'s']],
+ak:[[.048,.06,.3,0,0,0,'n'],[.044,.012,.28,0,.036,0,'n'],[.048,.04,.26,0,-.012,-.28,'w'],[.044,.028,.22,0,.022,-.26,'w'],['c',.01,.4,0,.012,-.57,'n'],['c',.009,.26,0,.04,-.34,'n'],[.012,.04,.02,0,.03,-.72,'n'],['c',.014,.05,0,.012,-.78,'n'],[.03,.16,.05,0,-.11,-.06,'n',.35],[.036,.1,.045,0,-.07,.1,'w',-.35],[.04,.09,.28,0,-.02,.28,'w'],[.02,.02,.04,0,.048,-.05,'n'],[.05,.07,.07,0,-.07,.1,'k'],[.06,.06,.1,0,-.035,-.28,'k'],[.07,.07,.45,-.07,-.1,-.06,'s']],
+awp:[[.055,.09,.5,0,-.01,.05,'g'],[.05,.11,.28,0,-.02,.42,'g'],['c',.014,.6,0,.015,-.5,'n'],['c',.02,.08,0,.015,-.82,'n'],['c',.025,.3,0,.095,-.05,'n'],['c',.032,.07,0,.095,-.22,'n'],['c',.03,.06,0,.095,.12,'n'],[.02,.04,.03,0,.07,-.08,'n'],[.02,.04,.03,0,.07,.05,'n'],[.035,.015,.015,.05,.035,.12,'t'],[.04,.06,.1,0,-.07,0,'n'],[.04,.1,.05,0,-.08,.22,'g',-.3],['c',.02,.002,0,.095,-.257,'l'],[.05,.07,.07,0,-.09,.22,'k'],[.06,.06,.1,0,-.03,-.12,'k'],[.07,.07,.45,-.07,-.1,.1,'s']],
+knife:[[.008,.05,.26,0,0,-.2,'t'],[.012,.012,.26,0,.025,-.2,'t'],[.004,.01,.26,0,-.027,-.2,'t'],[.015,.05,.012,0,-.003,-.07,'n'],['c',.014,.1,0,-.005,0,'p'],['c',.016,.015,0,-.005,.065,'n'],[.05,.06,.06,0,-.005,.01,'k']],he:[['s',.042,0,0,0,'g'],[.02,.03,.02,0,.055,0,'n'],[.012,.07,.012,.03,.045,0,'t'],[.03,.003,.03,.03,.085,0,'t'],[.05,.06,.06,0,-.04,.02,'k']]};
+const L=c=>new THREE.MeshLambertMaterial({color:c}),MT={m:new THREE.MeshLambertMaterial({map:metalT}),d:L(0x222226),w:new THREE.MeshLambertMaterial({map:woodT}),b:L(0xcfd3d8),g:L(0x44602f),s:L(0x2c4a73),k:L(0xcaa07c),p:new THREE.MeshPhongMaterial({color:0x17171a,shininess:25,specular:0x333333}),n:new THREE.MeshPhongMaterial({color:0x30343b,shininess:80,specular:0x9a9a9a}),t:new THREE.MeshPhongMaterial({color:0xaeb3bb,shininess:90,specular:0xffffff}),l:new THREE.MeshPhongMaterial({color:0x1d4a78,shininess:100,specular:0xffffff})};
 const gun=new THREE.Group(),fl=new THREE.Mesh(BG(.1,.1,.08),new THREE.MeshBasicMaterial({color:0xffd070})),ML=new THREE.PointLight(0xffa040,0,7);fl.visible=false;cam.add(gun);
-function setVM(k){while(gun.children.length)gun.remove(gun.children[0]);const w=W[k];
-  VMP[k].concat([[.07,.07,.42,.03,-.14,.3,'s'],[.06,.06,.09,0,-.1,.1,'k']],w.s===1?[[.07,.07,.35,-.1,-.12,-.15,'s'],[.06,.06,.1,-.06,-.08,-.2,'k']]:[]).forEach(a=>{const m=new THREE.Mesh(BG(a[0],a[1],a[2]),MT[a[6]]);m.position.set(a[3],a[4],a[5]);gun.add(m)});
-  fl.position.z=ML.position.z=w.s===1?-.85:-.35;gun.add(fl,ML)}
+function setVM(k){while(gun.children.length)gun.remove(gun.children[0]);
+  VMP[k].concat([[.075,.075,.45,.03,-.13,.38,'s']]).forEach(a=>{let m;const t=a[0];
+    if(t==='c'){const g=new THREE.CylinderGeometry(a[1],a[1],a[2],12);g.rotateX(Math.PI/2);m=new THREE.Mesh(g,MT[a[6]]);m.position.set(a[3],a[4],a[5])}
+    else if(t==='s'){m=new THREE.Mesh(new THREE.SphereGeometry(a[1],14,10),MT[a[5]]);m.position.set(a[2],a[3],a[4])}
+    else{m=new THREE.Mesh(BG(a[0],a[1],a[2]),MT[a[6]]);m.position.set(a[3],a[4],a[5]);m.rotation.x=a[7]||0}gun.add(m)});
+  fl.position.z=ML.position.z=MZ[k];gun.add(fl,ML)}
 
 // ---- Estado
 const keys={};let state='menu',phase='freeze',firing=false,fired=false,yaw=0,pitch=0,pP=0,pY=0,shots=0,lastShot=0,tm=0,rt=0,ot=0,round=0,sCT=0,sT=0,zoom=0,swp=0,dead=false,fy=0,vy=0,on=true,crouch=0,money=800,hp=100,ar=0,cur='usp',cd=0,rl=0,bm=true,bob=0,spd=0,fs=0,swX=0,swY=0;
@@ -170,8 +175,8 @@ function fire(){if(cd>0||rl>0||dead||phase==='freeze')return;const w=W[cur];
   a.m--;cd=60/w.rpm;const sp=Math.hypot(v.x,v.z),r=shots===0?w.spr*.2:w.spr*(1+sp*.35+(on?0:5))*(1-crouch*.4)+(cur==='awp'&&!zoom?.08:0)+(cur==='awp'&&sp>1?.05:0);
   const an=rnd(0,6.28),q=Math.sqrt(Math.random())*r;rc.setFromCamera({x:Math.cos(an)*q,y:Math.sin(an)*q*1.5},cam);
   const k=Math.min(shots,8);pP+=w.rec*(1+k*.12);pY+=Math.sin(shots*1.3)*w.rec*.45*Math.min(shots/5,1);shots++;lastShot=tm;
-  burst(cam.localToWorld(V3(.15,-.1,-.3)),1,MB,1.5);fl.visible=true;ML.intensity=3;setTimeout(()=>{fl.visible=false;ML.intensity=0},45);bang(.18,.45,w.s===1?2000:3000);
-  const mz=cam.localToWorld(V3(.2,-.15,-.9)),h=rc.intersectObjects(walls.concat(...enemies.map(e=>e.meshes)))[0];if(!h){tracer(mz,rc.ray.at(60,V3(0,0,0)));return}
+  burst(gun.localToWorld(V3(.03,.02,-.02)),1,MB,1.5);fl.visible=true;ML.intensity=3;setTimeout(()=>{fl.visible=false;ML.intensity=0},45);bang(.18,.45,w.s===1?2000:3000);
+  const mz=gun.localToWorld(V3(0,.01,MZ[cur])),h=rc.intersectObjects(walls.concat(...enemies.map(e=>e.meshes)))[0];if(!h){tracer(mz,rc.ray.at(60,V3(0,0,0)));return}
   tracer(mz,h.point);const u=h.object.userData;
   if(u.e){const hs=u.k===1;hitBot(u.e,w.d*[1,4,.75][u.k],w,hs);const m=$('hm');m.style.opacity=1;m.style.color=hs?'#ff4a38':'#fff';setTimeout(()=>m.style.opacity=0,120)}
   else{decal(h);burst(h.point,4,MS,2)}}
@@ -222,8 +227,8 @@ function hud(){const w=W[cur],a=AM[cur],tl=Math.max(0,115-rt)|0;
   const sp=Math.hypot(v.x,v.z),g=3+(w.spr?(w.spr*(1+sp*.35+(on?0:5))*(1-crouch*.4)+shots*.0015)*320:0);$('xh').style.setProperty('--g',g+'px');$('xh').style.display=zoom||dead?'none':'block'}
 
 // ---- Bucle
-let last=performance.now();
-function tick(now){requestAnimationFrame(tick);const dt=Math.min(.05,(now-last)/1000);last=now;
+let last=performance.now(),fN=0,fA=0,fL=last;
+function tick(now){requestAnimationFrame(tick);const dt=Math.min(.05,(now-last)/1000);last=now;fN++;fA+=now-fL;fL=now;if(fA>=500){const f=Math.round(fN*1000/fA),e=$('fps');e.textContent=f+' FPS · '+(fA/fN).toFixed(1)+' ms';e.style.color=f>=55?'#9be28f':f>=30?'#f5d36a':'#ff6a55';fN=fA=0}
   if(state==='play'){tm+=dt;rt+=dt;cd-=dt;dust.rotation.y=tm*.01;dust.position.y=Math.sin(tm*.3)*.4;swp=Math.max(0,swp-dt*4);const w=W[cur];
     if(phase==='freeze'&&rt>5){phase='live';bm=false}
     if(phase==='live'&&rt>115)endRound(1);
