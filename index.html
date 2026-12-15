@@ -36,12 +36,25 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
 #buy{left:calc(14px + env(safe-area-inset-left,0px));top:222px;width:260px;background:rgba(12,10,8,.78);border:1px solid #fff2;padding:10px 12px;font-size:16px;display:none}
 #buy h3{margin:0 0 8px;font-size:15px;color:var(--sand);font-weight:600}
 #buy div{display:flex;justify-content:space-between;padding:3px 0}#buy b{color:var(--sand);margin-right:8px}#buy .no{opacity:.35}
-#menu{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(18,16,12,.9);text-align:center;padding:24px}
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(18,16,12,.9);text-align:center;padding:24px;box-sizing:border-box;overflow-y:auto}
 #bar{left:50%;top:58%;transform:translateX(-50%);width:260px;height:20px;background:rgba(12,10,8,.75);border:1px solid #fff4;display:none}#bar div{height:100%;width:0;background:#e0b95f}#bar span{position:absolute;left:0;right:0;top:-26px;text-align:center;font-size:15px;text-shadow:0 1px 3px #000}
+#home{display:flex;flex-direction:column;align-items:center;gap:14px;width:min(760px,100%)}
+#settingsPanel{display:none;width:min(600px,100%);max-height:calc(100vh - 48px);overflow:auto;box-sizing:border-box;padding:22px;background:rgba(12,10,8,.9);border:1px solid #fff3;text-align:left}
+#settingsPanel h2{margin:0 0 8px;color:var(--sand);font-size:26px}
+#settingsPanel p{margin:0 0 18px;max-width:none}
+#sensitivityRow{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px 16px;margin-bottom:20px}
+#sensitivityRow input{grid-column:1/-1;width:100%;accent-color:var(--sand)}
+#bindings{display:grid;gap:7px;margin-bottom:20px}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #fff2}
+.setting-row button,#settingsBtn,#backSettings{font:inherit;font-weight:600;padding:8px 14px;border:1px solid #fff4;border-radius:3px;background:#302719;color:var(--ink);cursor:pointer}
+.setting-row button{min-width:105px;color:var(--sand)}
+#go,#settingsBtn,#backSettings,.setting-row button{transition:filter .15s}
+#go:hover,#settingsBtn:hover,#backSettings:hover,.setting-row button:hover{filter:brightness(1.2)}
+#go:focus-visible,#settingsBtn:focus-visible,#backSettings:focus-visible,.setting-row button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 #menu h1{margin:0;font-size:clamp(34px,7vw,64px);color:var(--sand)}
 #menu p{margin:0;max-width:520px;line-height:1.55;color:#d8cdb6}
 #go{font:inherit;font-size:20px;font-weight:700;padding:12px 40px;border:0;border-radius:3px;background:var(--sand);color:#2a2112;cursor:pointer}
-#go:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+@media(max-width:520px){#menu{padding:16px}#settingsPanel{padding:16px}.setting-row{font-size:14px}}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="scope" class="f"></div><div id="xh" class="f"><i></i><i></i><i></i><i></i></div><div id="hm" class="f">✕</div><div id="vg" class="f"></div><div id="fps" class="f">-- FPS</div><div id="bar" class="f"><div></div><span id="bart"></span></div><div id="dmg" class="f"></div>
@@ -50,10 +63,24 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
 <div id="money" class="f"></div><div id="slots" class="f"></div><div id="kf" class="f"></div><div id="msg" class="f"></div><div id="buy" class="f"></div>
 <div class="f hud" id="hp"></div><div class="f hud" id="am"></div>
 <div id="menu">
-  <h1 id="ttl">Arena Dust CS · Navidad</h1>
-  <p id="sub">Navidad en Arena Dust. 5 contra 1: empiezas como antiterrorista (impide que planten en A o B, o desactiva la bomba) y tras la ronda 7 cambian los campos: serás terrorista y tendrás que plantarla (mantén E). Gana 8 de 15 rondas.</p>
-  <p>WASD mover · Ratón apuntar · Clic disparar · Clic derecho zoom AWP / ataque fuerte · Espacio saltar (hold = bunny hop) · Ctrl agacharse · Shift caminar · R recargar · 1-4 armas · E desactivar bomba · B comprar (1-8 en el menú) · P pausa. Flechas giran si el ratón no se bloquea.</p>
-  <button id="go">Jugar</button>
+  <div id="home">
+    <h1 id="ttl">Arena Dust CS · Navidad</h1>
+    <p id="sub">Navidad en Arena Dust. 5 contra 1: empiezas como antiterrorista (impide que planten en A o B, o desactiva la bomba) y tras la ronda 7 cambian los campos: serás terrorista y tendrás que plantarla (mantén E). Gana 8 de 15 rondas.</p>
+    <p>Ratón apuntar · Clic disparar · Clic derecho zoom AWP / ataque fuerte. Abre Ajustes para consultar y personalizar todos los controles.</p>
+    <button id="go">Jugar</button>
+    <button id="settingsBtn">Ajustes</button>
+  </div>
+  <section id="settingsPanel" aria-label="Ajustes de controles">
+    <h2>Ajustes</h2>
+    <p>Configura la sensibilidad del ratón y asigna cada comando a una tecla. Los cambios se guardan en este dispositivo.</p>
+    <label id="sensitivityRow" for="sensitivity">
+      <span>Sensibilidad del ratón</span><output id="sensitivityValue" for="sensitivity"></output>
+      <input id="sensitivity" type="range" min="0.0005" max="0.006" step="0.0001">
+    </label>
+    <div id="bindings"></div>
+    <p id="settingStatus" role="status" aria-live="polite"></p>
+    <button id="backSettings">Volver</button>
+  </section>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -163,7 +190,27 @@ function setVM(k){while(gun.children.length)gun.remove(gun.children[0]);
   fl.position.z=ML.position.z=MZ[k];gun.add(fl,ML)}
 
 // ---- Estado
-const keys={};let state='menu',phase='freeze',firing=false,fired=false,yaw=0,pitch=0,pP=0,pY=0,shots=0,lastShot=0,tm=0,rt=0,ot=0,round=0,sCT=0,sT=0,zoom=0,swp=0,dead=false,fy=0,vy=0,on=true,crouch=0,money=800,hp=100,ar=0,cur='usp',cd=0,rl=0,bm=true,bob=0,spd=0,fs=0,swX=0,swY=0,kit=0,ls=0,df=0,bomb=null,side='CT';
+const DEFAULT_BINDINGS={forward:'KeyW',back:'KeyS',left:'KeyA',right:'KeyD',lookLeft:'ArrowLeft',lookRight:'ArrowRight',lookUp:'ArrowUp',lookDown:'ArrowDown',jump:'Space',crouch:'ControlLeft',crouchAlt:'KeyC',walk:'ShiftLeft',reload:'KeyR',weapon1:'Digit1',weapon2:'Digit2',weapon3:'Digit3',weapon4:'Digit4',buy5:'Digit5',buy6:'Digit6',buy7:'Digit7',buy8:'Digit8',bomb:'KeyE',buy:'KeyB',pause:'KeyP'};
+const BINDING_LABELS={forward:'Mover hacia delante',back:'Mover hacia atrás',left:'Mover a la izquierda',right:'Mover a la derecha',lookLeft:'Girar a la izquierda',lookRight:'Girar a la derecha',lookUp:'Mirar arriba',lookDown:'Mirar abajo',jump:'Saltar',crouch:'Agacharse',crouchAlt:'Agacharse (alternativa)',walk:'Caminar',reload:'Recargar',weapon1:'Arma 1 / compra 1',weapon2:'Arma 2 / compra 2',weapon3:'Arma 3 / compra 3',weapon4:'Arma 4 / compra 4',buy5:'Comprar opción 5',buy6:'Comprar opción 6',buy7:'Comprar opción 7',buy8:'Comprar opción 8',bomb:'Plantar / desactivar bomba',buy:'Abrir compras',pause:'Pausa'};
+const keys={},SETTINGS_KEY='arenaDustControls';
+let bindings={...DEFAULT_BINDINGS},mouseSensitivity=.0022,rebinding=null;
+try{
+  const saved=JSON.parse(localStorage.getItem(SETTINGS_KEY)||'null');
+  if(saved&&typeof saved==='object'){
+    const savedBindings=saved.bindings;
+    const actions=Object.keys(DEFAULT_BINDINGS);
+    const valid=savedBindings&&actions.every(action=>typeof savedBindings[action]==='string'&&savedBindings[action]&&savedBindings[action]!=='Escape'&&savedBindings[action]!=='Unidentified')&&new Set(actions.map(action=>savedBindings[action])).size===actions.length;
+    if(valid)bindings={...DEFAULT_BINDINGS,...savedBindings};
+    const sensitivity=Number(saved.sensitivity);
+    if(Number.isFinite(sensitivity))mouseSensitivity=Math.max(.0005,Math.min(.006,sensitivity));
+  }
+}catch(error){console.warn('No se pudieron cargar los ajustes guardados.',error)}
+const isDown=action=>Boolean(keys[bindings[action]]);
+function saveSettings(){try{localStorage.setItem(SETTINGS_KEY,JSON.stringify({bindings,sensitivity:mouseSensitivity}))}catch(error){console.warn('No se pudieron guardar los ajustes.',error)}}
+function formatKey(code){if(code.startsWith('Key'))return code.slice(3);if(code.startsWith('Digit'))return code.slice(5);return({Space:'Espacio',ControlLeft:'Ctrl izq.',ControlRight:'Ctrl der.',ShiftLeft:'Mayús izq.',ShiftRight:'Mayús der.',ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓',Enter:'Intro',Tab:'Tab',Backspace:'Retroceso',Delete:'Supr'})[code]||code}
+function renderBindings(){const list=$('bindings');list.replaceChildren();for(const [action,label] of Object.entries(BINDING_LABELS)){const row=document.createElement('div'),name=document.createElement('span'),button=document.createElement('button');row.className='setting-row';name.textContent=label;button.type='button';button.dataset.action=action;button.textContent=formatKey(bindings[action]);button.setAttribute('aria-label','Cambiar '+label);row.append(name,button);list.append(row)}}
+function renderSensitivity(){$('sensitivity').value=mouseSensitivity;$('sensitivityValue').textContent=mouseSensitivity.toFixed(4)}
+let state='menu',phase='freeze',firing=false,fired=false,yaw=0,pitch=0,pP=0,pY=0,shots=0,lastShot=0,tm=0,rt=0,ot=0,round=0,sCT=0,sT=0,zoom=0,swp=0,dead=false,fy=0,vy=0,on=true,crouch=0,money=800,hp=100,ar=0,cur='usp',cd=0,rl=0,bm=true,bob=0,spd=0,fs=0,swX=0,swY=0,kit=0,ls=0,df=0,bomb=null,side='CT';
 let enemies=[],corpses=[],inv={1:null,2:'usp',3:'knife',4:0};const AM={},v={x:0,z:0},PT=[],DC=[],GR=[];
 const give=k=>AM[k]={m:W[k].mag,r:W[k].res};give('usp');
 const rc=new THREE.Raycaster(),rl2=new THREE.Raycaster(),MR=new THREE.MeshBasicMaterial({color:0xaa1111}),MS=new THREE.MeshBasicMaterial({color:0xcfb98a}),MF=new THREE.MeshBasicMaterial({color:0xffa030}),MB=new THREE.MeshBasicMaterial({color:0xc9a227});
@@ -200,13 +247,13 @@ function bombTick(dt){if(side==='T')return bombTickT(dt);const b=bomb;if(!b||pha
   if(b.st==='planted'){b.t-=dt;b.nb-=dt;if(b.nb<=0){b.nb=Math.max(.12,b.t/40);snd(1900,.06,.09);led.visible=true;setTimeout(()=>led.visible=false,90)}
     if(b.t<=0){explodeBomb();return}
     const d=Math.hypot(cam.position.x-b.x,cam.position.z-b.z),nr=!dead&&d<2.6&&fy<1.3,need=kit?5:10;
-    if(nr&&keys.KeyE){df+=dt;if(df>=need){b.st='defused';bombM.visible=false;df=0;bar.style.display='none';endRound(1,'Bomba desactivada',300);return}}else df=0;
-    bar.style.display=nr?'block':'none';if(nr){bar.firstChild.style.width=df/need*100+'%';$('bart').textContent=df>0?'Desactivando…':'Mantén E para desactivar'}}
+    if(nr&&isDown('bomb')){df+=dt;if(df>=need){b.st='defused';bombM.visible=false;df=0;bar.style.display='none';endRound(1,'Bomba desactivada',300);return}}else df=0;
+    bar.style.display=nr?'block':'none';if(nr){bar.firstChild.style.width=df/need*100+'%';$('bart').textContent=df>0?'Desactivando…':'Mantén '+formatKey(bindings.bomb)+' para desactivar'}}
   else bar.style.display='none'}
 function bombTickT(dt){const b=bomb;if(!b||phase!=='live')return;const bar=$('bar');
   if(b.st==='carried'){const s=dead?null:SITES.find(q=>Math.hypot(cam.position.x-q.x,cam.position.z-q.z)<q.r-.5);
-    if(s&&fy<1.3){if(keys.KeyE){b.pl+=dt;if(b.pl>=3.2){b.st='planted';b.t=40;b.nb=0;b.x=cam.position.x;b.z=cam.position.z;bombM.position.set(b.x,.05,b.z);bombM.visible=true;b.pl=0;b.dp=0;b.def=null;say('Bomba plantada: defiéndela');snd(500,.5,.1);bar.style.display='none';return}}else b.pl=0;
-      bar.style.display='block';bar.firstChild.style.width=b.pl/3.2*100+'%';$('bart').textContent=b.pl>0?'Plantando…':'Mantén E para plantar la bomba'}else{b.pl=0;bar.style.display='none'}return}
+    if(s&&fy<1.3){if(isDown('bomb')){b.pl+=dt;if(b.pl>=3.2){b.st='planted';b.t=40;b.nb=0;b.x=cam.position.x;b.z=cam.position.z;bombM.position.set(b.x,.05,b.z);bombM.visible=true;b.pl=0;b.dp=0;b.def=null;say('Bomba plantada: defiéndela');snd(500,.5,.1);bar.style.display='none';return}}else b.pl=0;
+      bar.style.display='block';bar.firstChild.style.width=b.pl/3.2*100+'%';$('bart').textContent=b.pl>0?'Plantando…':'Mantén '+formatKey(bindings.bomb)+' para plantar la bomba'}else{b.pl=0;bar.style.display='none'}return}
   if(b.st==='planted'){b.t-=dt;b.nb-=dt;if(b.nb<=0){b.nb=Math.max(.12,b.t/40);snd(1900,.06,.09);led.visible=true;setTimeout(()=>led.visible=false,90)}
     if(b.t<=0){explodeBomb();return}
     if(!b.def||b.def.dead){let best=null,bd=1e9;for(const o of enemies){const d=Math.hypot(o.g.position.x-b.x,o.g.position.z-b.z);if(d<bd){bd=d;best=o}}b.def=best;b.dp=0}
@@ -261,19 +308,40 @@ function endRound(win,why,bonus){if(phase==='over')return;phase='over';ot=4;bm=f
   if(win){sCT++;ls=0;const m=3250+(bonus||0);money=Math.min(16000,money+m);say((why||'Ronda ganada')+'  +$'+m)}else{sT++;const m=1400+ls*500;ls=Math.min(4,ls+1);money=Math.min(16000,money+m);say((why||'Ronda perdida')+'  +$'+m)}
   if(sCT>=8||sT>=8){state='end';document.exitPointerLock&&document.exitPointerLock();show(sCT>=8?'Victoria':'Derrota',sCT+' – '+sT+'. Pulsa para jugar otra partida.','Jugar de nuevo')}}
 function newGame(){sCT=sT=round=0;side='CT';ls=0;kit=0;money=1000;dead=true;inv={1:null,2:'usp',3:'knife',4:0};newRound()}
-function show(t,s,b){$('ttl').textContent=t;$('sub').textContent=s;$('go').textContent=b;$('menu').style.display='flex'}
+function show(t,s,b){$('ttl').textContent=t;$('sub').textContent=s;$('go').textContent=b;$('home').style.display='flex';$('settingsPanel').style.display='none';$('menu').style.display='flex'}
 
 // ---- Entrada
 $('go').onclick=()=>{if(state!=='pause')newGame();state='play';$('menu').style.display='none';try{const r=ren.domElement.requestPointerLock();r&&r.catch&&r.catch(()=>{})}catch(e){}};
+$('settingsBtn').onclick=()=>{$('home').style.display='none';$('settingsPanel').style.display='block';$('settingStatus').textContent='';renderBindings();renderSensitivity()};
+$('backSettings').onclick=()=>{$('settingsPanel').style.display='none';$('home').style.display='flex';rebinding=null};
+$('bindings').addEventListener('click',e=>{const button=e.target.closest('button[data-action]');if(!button)return;rebinding=button.dataset.action;button.textContent='Pulsa una tecla…';$('settingStatus').textContent='Pulsa la tecla deseada. Escape cancela.'});
+$('sensitivity').addEventListener('input',e=>{mouseSensitivity=Number(e.target.value);renderSensitivity();saveSettings()});
+renderBindings();renderSensitivity();
 const pause=()=>{if(state==='play'){state='pause';firing=false;show('Pausa','Pulsa continuar para volver a la partida.','Continuar')}};
 document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement)pause()});
 addEventListener('contextmenu',e=>e.preventDefault());
-addEventListener('keydown',e=>{keys[e.code]=1;if(state!=='play')return;if(e.code==='KeyR')reload();if(e.code==='KeyP'){document.exitPointerLock&&document.exitPointerLock();pause()}
-  if(e.code==='KeyB'&&rt<20)bm=!bm;const m=/^Digit(\d)$/.exec(e.code);if(m){const n=+m[1];if(bm&&rt<20)buy(n-1);else if(n<5)sel(n)}if(e.code==='Space')e.preventDefault()});
+addEventListener('keydown',e=>{
+  if(rebinding){
+    e.preventDefault();
+    if(e.code==='Escape'){rebinding=null;$('settingStatus').textContent='Cambio cancelado.';renderBindings();return}
+    if(!e.code||e.code==='Unidentified'){ $('settingStatus').textContent='No se reconoce esa tecla. Prueba otra.';return}
+    const conflict=Object.keys(bindings).find(action=>action!==rebinding&&bindings[action]===e.code);
+    if(conflict){$('settingStatus').textContent='Esa tecla ya está asignada a «'+BINDING_LABELS[conflict]+'».';return}
+    bindings[rebinding]=e.code;rebinding=null;saveSettings();renderBindings();$('settingStatus').textContent='Controles guardados.';return
+  }
+  keys[e.code]=1;if(state!=='play'||e.repeat)return;
+  if(isDown('reload'))reload();
+  if(isDown('pause')){document.exitPointerLock&&document.exitPointerLock();pause();return}
+  if(isDown('buy')&&rt<20)bm=!bm;
+  let slot=0;
+  if(bm&&rt<20){for(let n=1;n<=4;n++)if(e.code===bindings['weapon'+n]){slot=n;break}if(!slot)for(let n=5;n<=8;n++)if(e.code===bindings['buy'+n]){slot=n;break}if(slot)buy(slot-1)}
+  else for(let n=1;n<=4;n++)if(e.code===bindings['weapon'+n]){sel(n);break}
+  if(isDown('jump'))e.preventDefault()
+});
 addEventListener('keyup',e=>keys[e.code]=0);
 addEventListener('mousedown',e=>{if(state!=='play')return;if(e.button===0)firing=true;else if(e.button===2){if(cur==='awp')setZoom((zoom+1)%3);else if(cur==='knife'&&cd<=0&&!dead&&phase!=='freeze'){cd=1;stab(90)}}});
 addEventListener('mouseup',()=>{firing=false;fired=false});
-addEventListener('mousemove',e=>{if(document.pointerLockElement&&state==='play'&&!dead){const s=.0022*[1,.5,.2][zoom];yaw-=e.movementX*s;pitch=Math.max(-1.5,Math.min(1.5,pitch-e.movementY*s));swX=Math.max(-.06,Math.min(.06,swX+e.movementX*.0005));swY=Math.max(-.06,Math.min(.06,swY-e.movementY*.0005))}});
+addEventListener('mousemove',e=>{if(document.pointerLockElement&&state==='play'&&!dead){const s=mouseSensitivity*[1,.5,.2][zoom];yaw-=e.movementX*s;pitch=Math.max(-1.5,Math.min(1.5,pitch-e.movementY*s));swX=Math.max(-.06,Math.min(.06,swX+e.movementX*.0005));swY=Math.max(-.06,Math.min(.06,swY-e.movementY*.0005))}});
 
 // ---- Radar y HUD
 const rcx=$('rad').getContext('2d');
@@ -286,9 +354,9 @@ function hud(){const w=W[cur],a=AM[cur],tl=Math.max(0,FZ+RT-rt)|0;
   $('hp').innerHTML='♥ '+Math.ceil(hp)+'<small>vida</small>⛨ '+Math.ceil(ar)+'<small>armadura</small>';
   $('am').innerHTML=cur==='knife'?'—':cur==='he'?'1':(rl>0?'···':a.m)+'<small>/ '+a.r+' '+w.n+'</small>';
   $('money').textContent='$ '+money;$('sct').textContent=side==='CT'?sCT:sT;$('st').textContent=side==='CT'?sT:sCT;{const bp=bomb&&bomb.st==='planted',s=bp?Math.max(0,Math.ceil(bomb.t)):tl;$('tm').textContent=phase==='freeze'?'Compra '+Math.ceil(FZ-rt):bp?'💣 0:'+('0'+s).slice(-2):(s/60|0)+':'+('0'+s%60).slice(-2);$('tm').style.color=bp?'#ff5a40':''}
-  $('slots').innerHTML=[1,2,3,4].map(s=>{const k=s===4?(inv[4]?'he':0):inv[s];return k?'<div class="'+(k===cur?'on':'')+'">'+s+'  '+W[k].n+'</div>':''}).join('');
+  $('slots').innerHTML=[1,2,3,4].map(s=>{const k=s===4?(inv[4]?'he':0):inv[s];return k?'<div class="'+(k===cur?'on':'')+'">'+formatKey(bindings['weapon'+s])+'  '+W[k].n+'</div>':''}).join('');
   const b=$('buy');b.style.display=bm&&rt<20&&state==='play'?'block':'none';
-  if(b.style.display==='block')b.innerHTML='<h3>Comprar — B para cerrar</h3>'+SHOP.map((s,i)=>'<div class="'+(money<s[1]?'no':'')+'"><span><b>'+(i+1)+'</b>'+s[0]+'</span><span>$'+s[1]+'</span></div>').join('');
+  if(b.style.display==='block')b.innerHTML='<h3>Comprar — '+formatKey(bindings.buy)+' para cerrar</h3>'+SHOP.map((s,i)=>'<div class="'+(money<s[1]?'no':'')+'"><span><b>'+formatKey(i<4?bindings['weapon'+(i+1)]:bindings['buy'+(i+1)])+'</b>'+s[0]+'</span><span>$'+s[1]+'</span></div>').join('');
   const sp=Math.hypot(v.x,v.z),g=3+(w.spr?(w.spr*(1+sp*.35+(on?0:5))*(1-crouch*.4)+shots*.0015)*320:0);$('xh').style.setProperty('--g',g+'px');$('xh').style.display=zoom||dead?'none':'block'}
 
 // ---- Bucle
@@ -299,18 +367,18 @@ function tick(now){requestAnimationFrame(tick);const dt=Math.min(.05,(now-last)/
     if(phase==='live'&&rt>FZ+RT&&bomb.st!=='planted'&&bomb.st!=='planting')endRound(side==='T'?0:1,'Tiempo agotado');
     if(phase==='over'){ot-=dt;if(ot<=0&&state==='play')newRound()}bombTick(dt);
     if(!dead){
-      yaw+=((keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0))*2*dt;pitch=Math.max(-1.5,Math.min(1.5,pitch+((keys.ArrowUp?1:0)-(keys.ArrowDown?1:0))*1.5*dt));
-      const f=phase==='freeze'?0:(keys.KeyW?1:0)-(keys.KeyS?1:0),s=phase==='freeze'?0:(keys.KeyD?1:0)-(keys.KeyA?1:0),l=Math.hypot(f,s);
+      yaw+=((isDown('lookLeft')?1:0)-(isDown('lookRight')?1:0))*2*dt;pitch=Math.max(-1.5,Math.min(1.5,pitch+((isDown('lookUp')?1:0)-(isDown('lookDown')?1:0))*1.5*dt));
+      const f=phase==='freeze'?0:(isDown('forward')?1:0)-(isDown('back')?1:0),s=phase==='freeze'?0:(isDown('right')?1:0)-(isDown('left')?1:0),l=Math.hypot(f,s);
       const wx=l?(-Math.sin(yaw)*f+Math.cos(yaw)*s)/l:0,wz=l?(-Math.cos(yaw)*f-Math.sin(yaw)*s)/l:0;
-      const cr=keys.ControlLeft||keys.KeyC?1:0;crouch+=(cr-crouch)*Math.min(1,dt*12);
-      const ms=6.3*w.sp*(keys.ShiftLeft?.52:1)*(cr?.4:1)*(zoom?.6:1);
-      if(on&&keys.Space&&phase!=='freeze'){vy=7.3;on=false}
+      const cr=isDown('crouch')||isDown('crouchAlt')?1:0;crouch+=(cr-crouch)*Math.min(1,dt*12);
+      const ms=6.3*w.sp*(isDown('walk')?.52:1)*(cr?.4:1)*(zoom?.6:1);
+      if(on&&isDown('jump')&&phase!=='freeze'){vy=7.3;on=false}
       if(on){const sp=Math.hypot(v.x,v.z);if(sp>0){const k=Math.max(0,sp-Math.max(sp,2)*5.2*dt)/sp;v.x*=k;v.z*=k}
         const cu=v.x*wx+v.z*wz,ad=ms-cu;if(l&&ad>0){const q=Math.min(6*ms*dt,ad);v.x+=wx*q;v.z+=wz*q}}
       else{const cu=v.x*wx+v.z*wz,ad=.8-cu;if(l&&ad>0){const q=Math.min(12*ms*dt,ad);v.x+=wx*q;v.z+=wz*q}}
       cam.position.x+=v.x*dt;cam.position.z+=v.z*dt;collide(cam.position,.4,fy);
       vy-=20.3*dt;fy+=vy*dt;const g=gh(cam.position.x,cam.position.z,fy);if(fy<=g){if(!on&&vy<-4){bang(.12,.2,300);pP-=.03}fy=g;vy=0;on=true}else on=false;
-      spd=Math.hypot(v.x,v.z);bob+=spd*dt*1.6;if(on&&spd>3.2&&crouch<.3&&!keys.ShiftLeft&&(bob/Math.PI|0)!==fs){fs=bob/Math.PI|0;bang(.07,.1,450)}
+      spd=Math.hypot(v.x,v.z);bob+=spd*dt*1.6;if(on&&spd>3.2&&crouch<.3&&!isDown('walk')&&(bob/Math.PI|0)!==fs){fs=bob/Math.PI|0;bang(.07,.1,450)}
       cam.position.y=fy+1.7-.5*crouch+(on?Math.sin(bob)*.025*Math.min(1,spd/5):0);
       if(rl>0){rl-=dt;if(rl<=0){const a=AM[cur],t=Math.min(w.mag-a.m,a.r);a.m+=t;a.r-=t}}
       if(firing&&(w.auto||!fired)){fire();if(cd>0)fired=true}
